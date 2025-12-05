@@ -17,6 +17,12 @@ async function main() {
           alias: "o",
           type: "string",
           describe: "Output Excel file path",
+        })
+        .option("branch", {
+          alias: "b",
+          type: "string",
+          default: "origin/develop",
+          describe: "Git branch to analyze",
         });
     })
     .help().argv;
@@ -24,7 +30,7 @@ async function main() {
   const repoPath = path.resolve(argv.path as string);
 
   try {
-    const output = await calc(repoPath);
+    const output = await calc(repoPath, argv.branch as string);
     
     const outputPath = argv.out 
       ? path.resolve(argv.out as string)

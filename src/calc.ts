@@ -1,7 +1,7 @@
 import { endOfMonth, format, startOfMonth, subMonths } from "date-fns";
 import simpleGit from "simple-git";
 
-export async function calc(repoPath: string) {
+export async function calc(repoPath: string, branch: string = "origin/develop") {
   console.log(`Analyzing repository at: ${repoPath}`);
 
   const git = simpleGit(repoPath);
@@ -23,11 +23,11 @@ export async function calc(repoPath: string) {
   await git.fetch();
 
   // 2. Get logs
-  console.log("Getting commit records from origin/develop...");
+  console.log(`Getting commit records from ${branch}...`);
 
   const logResult = await git.raw([
     "log",
-    "origin/develop",
+    branch,
     `--since=${since}`,
     `--until=${until}`,
     "--format=%an^^^^^%cd", // Author Name ^^^^^ Commit Date
