@@ -34,7 +34,7 @@ async function main() {
             describe: "Export result to Excel file (default: false)",
           });
       },
-      (argv) => {}
+      (argv) => {},
     )
     .command(
       "help",
@@ -43,11 +43,10 @@ async function main() {
       (argv) => {
         yargs.showHelp();
         process.exit(0);
-      }
+      },
     )
     .help()
-    .alias("help", "h")
-    .argv;
+    .alias("help", "h").argv;
 
   const repoPath = path.resolve(argv.path as string);
 
@@ -55,9 +54,17 @@ async function main() {
     const output = await calc(repoPath, argv.branch as string);
 
     if (argv.excel) {
-      const outputPath = argv.out
-        ? path.resolve(argv.out as string)
-        : path.resolve(process.cwd(), `work-days-report-${output.month}.xlsx`);
+      let outputPath: string;
+      if (argv.out) {
+        outputPath = path.resolve(argv.out as string);
+      } else {
+        // Get repo name from path
+        const repoName = path.basename(repoPath);
+        outputPath = path.resolve(
+          process.cwd(),
+          `work-days-report-${repoName}-${output.month}.xlsx`,
+        );
+      }
       await exportToExcel(output, outputPath);
       console.log(`Excel exported to: ${outputPath}`);
     }
