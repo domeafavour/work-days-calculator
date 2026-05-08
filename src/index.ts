@@ -23,6 +23,12 @@ async function main() {
           type: "string",
           default: "origin/develop",
           describe: "Git branch to analyze",
+        })
+        .option("excel", {
+          alias: "e",
+          type: "boolean",
+          default: false,
+          describe: "Export result to Excel file (default: false)",
         });
     })
     .help().argv;
@@ -31,13 +37,15 @@ async function main() {
 
   try {
     const output = await calc(repoPath, argv.branch as string);
-    
-    const outputPath = argv.out 
-      ? path.resolve(argv.out as string)
-      : path.resolve(process.cwd(), `work-days-report-${output.month}.xlsx`);
 
-    await exportToExcel(output, outputPath);
-    
+    if (argv.excel) {
+      const outputPath = argv.out
+        ? path.resolve(argv.out as string)
+        : path.resolve(process.cwd(), `work-days-report-${output.month}.xlsx`);
+      await exportToExcel(output, outputPath);
+      console.log(`Excel exported to: ${outputPath}`);
+    }
+
     console.log(JSON.stringify(output, null, 2));
   } catch (error) {
     console.error("Error:", error);
