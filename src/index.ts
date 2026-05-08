@@ -6,32 +6,48 @@ import { exportToExcel } from "./excel";
 
 async function main() {
   const argv = await yargs(hideBin(process.argv))
-    .command("$0 <path>", "Calculate work days", (yargs) => {
-      return yargs
-        .positional("path", {
-          describe: "Path to the git repository",
-          type: "string",
-          demandOption: true,
-        })
-        .option("out", {
-          alias: "o",
-          type: "string",
-          describe: "Output Excel file path",
-        })
-        .option("branch", {
-          alias: "b",
-          type: "string",
-          default: "origin/develop",
-          describe: "Git branch to analyze",
-        })
-        .option("excel", {
-          alias: "e",
-          type: "boolean",
-          default: false,
-          describe: "Export result to Excel file (default: false)",
-        });
-    })
-    .help().argv;
+    .command(
+      "$0 <path>",
+      "Calculate work days",
+      (yargs) => {
+        return yargs
+          .positional("path", {
+            describe: "Path to the git repository",
+            type: "string",
+            demandOption: true,
+          })
+          .option("out", {
+            alias: "o",
+            type: "string",
+            describe: "Output Excel file path",
+          })
+          .option("branch", {
+            alias: "b",
+            type: "string",
+            default: "origin/develop",
+            describe: "Git branch to analyze",
+          })
+          .option("excel", {
+            alias: "e",
+            type: "boolean",
+            default: false,
+            describe: "Export result to Excel file (default: false)",
+          });
+      },
+      (argv) => {}
+    )
+    .command(
+      "help",
+      "Show help for calc command",
+      () => {},
+      (argv) => {
+        yargs.showHelp();
+        process.exit(0);
+      }
+    )
+    .help()
+    .alias("help", "h")
+    .argv;
 
   const repoPath = path.resolve(argv.path as string);
 
